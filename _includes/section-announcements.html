@@ -1,0 +1,46 @@
+<section class="announcements" id="duyurular">
+  <h2>Duyurular</h2>
+
+  {% assign visible = site.announcements | where_exp: "item", "item.status != 'delisted'" %}
+  {% assign undated = "" | split: "" %}
+  {% assign dated = "" | split: "" %}
+
+  {% for item in visible %}
+    {% if item.date == site.time %}
+      {% assign undated = undated | push: item %}
+    {% else %}
+      {% assign dated = dated | push: item %}
+    {% endif %}
+  {% endfor %}
+
+  {% assign list = undated | sort_natural: "title" %}
+  {% assign days = dated | group_by_exp: "item", "item.date | date: '%Y-%m-%d'" | sort: "name" | reverse %}
+  {% for day in days %}
+    {% assign same_day = day.items | sort_natural: "title" %}
+    {% assign list = list | concat: same_day %}
+  {% endfor %}
+
+  {% assign max = include.limit | default: list.size %}
+  {% for item in list limit: max %}
+    {% assign label = site.data.announcement_categories[item.category] | default: item.category %}
+    {% assign has_date = true %}
+    {% if item.date == site.time %}{% assign has_date = false %}{% endif %}
+    <article data-category="{{ item.category }}">
+
+      <h3><a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a></h3>
+            {% if label or has_date %}
+        <small>
+          {% if label %}{{ label }} duyurusu{% endif %}
+          {% if label and has_date %} · {% endif %}
+          {% if has_date %}{% include date.html date=item.date %}{% endif %}
+        </small>
+      {% endif %}
+      {% if item.description and item.description != "" %}<p>{{ item.description | escape }}</p>{% endif %}
+    </article>
+  {% endfor %}
+
+  {% if include.limit %}
+  
+    <p><br><a href="{{ '/duyurular/' | relative_url }}" class="more-link">Tüm duyurular</a></p>
+  {% endif %}
+</section>
